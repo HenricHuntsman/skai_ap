@@ -1,3 +1,10 @@
+> **Origine / Origin:** questo repository è una copia di una vecchia versione di *skai_ap*,
+> sviluppato da **Enrico Miot (EndrX, [@Endrx2008](https://github.com/Endrx2008))**, fondatore e
+> mantenitore principale di [Skorpion OS](https://skossite.pages.dev).
+> Versione attuale / Current version: **https://github.com/Endrx2008/skai**
+> This repository is a copy of an old version of *skai_ap*, developed by Enrico Miot (EndrX)
+> as part of Skorpion OS. Licenza / License: GPL v3.
+
 # Skai - Simple AI Chat Interface
 
 Skai è un'interfaccia chat minimale che comunica con un'istanza locale di Ollama AI (Llama2).  
