@@ -1,21 +1,27 @@
-# Skai - Simple AI Chat Interface
+# Skai
 
-Skai è un'interfaccia chat minimale che comunica con un'istanza locale di Ollama AI (Llama2).  
-Progettato per essere leggero e semplice da usare, Skai ti permette di interagire con il modello AI direttamente dal tuo browser.
+Skai includes a [Python terminal assistant](skterminal/) that communicates with Ollama and a separate collection of [Firefox extension packages](skaifox/).
 
-## 🚀 Funzionalità
-- ✅ Interfaccia pulita e reattiva con **Tailwind CSS**.
-- ✅ Invio e ricezione di messaggi da un server locale Ollama AI (Llama2).
-- ✅ Supporto per l'invio di messaggi con il tasto **Enter** e con il pulsante di invio.
-- ✅ Scorrimento automatico della chat all'aggiunta di nuovi messaggi.
+## Terminal setup
 
-## 🛠 Requisiti
-- **Browser moderno** (Chrome, Firefox, Edge)
-- **Server web locale** (Python, Node.js o altro)
-- **Ollama** installato e attivo su `http://localhost:11434`
+The assistant can create, move and delete files. Before starting it, set `SKAI_HOME` in [config.py](skterminal/config.py) to an empty directory dedicated to testing. The checked-in path is specific to the original developer’s machine. Keep personal files outside that directory.
 
-## 🔧 Installazione e Avvio
-### 1️⃣ Clona il repository
-```bash
-git clone https://github.com/tuo-username/skai.git
-cd skai
+Check that Ollama is running and that `MODEL` matches an installed model. The default is `qwen2.5:14b` at `http://localhost:11434/api/chat`. The optional web search code can send queries to an external service.
+
+```sh
+git clone https://github.com/HenricHuntsman/skai_ap.git
+cd skai_ap
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install requests
+```
+
+After configuring the test directory and model, launch the assistant from the repository root.
+
+```sh
+python skterminal/main.py
+```
+
+## Guida in italiano
+
+Skai comprende un assistente da terminale in Python e pacchetti separati per Firefox. Per il terminale servono Python 3, `requests` e Ollama. Prima di eseguire il programma, modifica `SKAI_HOME` in [config.py](skterminal/config.py) e scegli una cartella di prova vuota. L’assistente può modificare ed eliminare file. Imposta `MODEL` sul nome di un modello installato. La ricerca sul web può inviare richieste a servizi esterni.
