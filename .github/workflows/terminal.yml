@@ -1,0 +1,16 @@
+name: Skai terminal checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile terminal modules
+        run: python3 -m compileall -q skterminal
+      - name: Test workspace selection and memory persistence
+        run: python3 -m unittest discover -s tests -v

@@ -24,6 +24,8 @@ Struttura della memoria:
 """
 
 import json
+import os
+from tempfile import NamedTemporaryFile
 from pathlib import Path
 from datetime import datetime
 
@@ -77,21 +79,24 @@ Rules:
 
 def load_memory() -> dict:
     """
-    Carica la memoria da disco. Se il file non esiste o è corrotto,
-    restituisce la struttura di default.
+    Carica la memoria da disco. Se il file non esiste, usa i valori di default.
+    Un file illeggibile interrompe il caricamento per evitare sovrascritture.
     """
     if not MEMORY_FILE.exists():
         return _build_fresh_memory()
 
     try:
         data = json.loads(MEMORY_FILE.read_text(encoding="utf-8"))
+        if not isinstance(data, dict) or any(
+            key in data and not isinstance(data[key], dict) for key in ("user", "context")
+        ):
+            raise ValueError("Formato della memoria non valido")
         # Merge con default per garantire che tutte le chiavi esistano
         merged = _build_fresh_memory()
         _deep_merge(merged, data)
         return merged
-    except (json.JSONDecodeError, Exception):
-        print("  [memory] File corrotto, ripart da zero.")
-        return _build_fresh_memory()
+    except ValueError as exc:
+        raise ValueError(f"Memoria non valida in {MEMORY_FILE}. Salva una copia prima di ripristinarla.") from exc
 
 
 def save_memory(memory: dict) -> None:
@@ -99,12 +104,23 @@ def save_memory(memory: dict) -> None:
     Salva la memoria su disco in formato JSON leggibile.
     Crea la cartella genitore se non esiste.
     """
-    memory["last_updated"] = datetime.now().isoformat(timespec="seconds")
+    updated = datetime.now().isoformat(timespec="seconds")
+    data = json.dumps({**memory, "last_updated": updated}, ensure_ascii=False, indent=2)
     MEMORY_FILE.parent.mkdir(parents=True, exist_ok=True)
-    MEMORY_FILE.write_text(
-        json.dumps(memory, ensure_ascii=False, indent=2),
-        encoding="utf-8"
-    )
+    # Scrittura atomica nella stessa cartella. Un errore lascia intatto il file precedente.
+    tmp = None
+    try:
+        with NamedTemporaryFile(mode="w", encoding="utf-8", delete=False,
+                                prefix=MEMORY_FILE.name + ".", dir=MEMORY_FILE.parent) as out:
+            tmp = Path(out.name)
+            out.write(data)
+            out.flush()
+            os.fsync(out.fileno())
+        tmp.replace(MEMORY_FILE)
+        memory["last_updated"] = updated
+    finally:
+        if tmp is not None:
+            tmp.unlink(missing_ok=True)
 
 
 # ─── Memory → System Prompt ───────────────────────────────────────────────────

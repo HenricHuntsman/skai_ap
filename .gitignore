@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+*.py[cod]
+.skai_memory.json
+.skai_memory.json.*

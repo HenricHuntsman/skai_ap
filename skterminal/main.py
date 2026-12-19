@@ -420,7 +420,7 @@ def build_initial_messages(memory: dict) -> list:
 
 def main():
     print("=" * 57)
-    print("  Skai - File assistant powered by qwen2.5:14b")
+    print(f"  Skai - File assistant powered by {MODEL}")
     print(f"  Folder  : {SKAI_HOME}")
     print(f"  Limit   : {MAX_FILES} files")
     print(f"  Model   : {MODEL}")

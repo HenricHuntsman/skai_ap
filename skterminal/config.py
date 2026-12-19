@@ -1,12 +1,26 @@
+import os
 from pathlib import Path
 
 # ─── Ollama ────────────────────────────────────────────────────────────────────
 OLLAMA_URL = "http://localhost:11434/api/chat"
-MODEL      = "qwen2.5:14b"
+MODEL = os.environ.get("SKAI_MODEL", "").strip() or "qwen2.5:14b"
 
 # ─── Filesystem ───────────────────────────────────────────────────────────────
 MAX_FILES  = 100
-SKAI_HOME  = Path("/media/endrx/hdd/skai_home")
+def workspace():
+    value = os.environ.get("SKAI_HOME")
+    if value is None:
+        return Path.home() / ".local" / "share" / "skai" / "skai_home"
+    path = Path(value).expanduser()
+    if not value.strip() or not path.is_absolute():
+        raise ValueError("SKAI_HOME must be an absolute path to a dedicated folder")
+    path = path.resolve()
+    if path in (Path(path.anchor), Path.home().resolve(), Path.cwd().resolve()):
+        raise ValueError("Choose a dedicated Skai folder instead of the root, home or current directory")
+    return path
+
+
+SKAI_HOME = workspace()
 
 # ─── System prompt ────────────────────────────────────────────────────────────
 CHAT_SYSTEM = """You are Skai, a file management assistant.
